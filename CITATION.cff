@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Two groups, two wanted goods: two thirds can always be satisfied"
+type: software
+authors:
+  - family-names: Ireland
+    given-names: Dylan
+version: 1.0.0
+date-released: 2026-12-24
+license: MIT
+abstract: >-
+  Two groups divide a set of goods, every good is shared by the group that gets it, and every person wants two goods and
+  is satisfied with one of them. Segal-Halevi and Suksompong proved that at least 3/5 of each group can always be
+  satisfied, showed that no number above 2/3 is possible, and conjectured that 2/3 can always be attained. This
+  repository has a paper that proves the conjecture, two programs that check small cases and the inequalities of the
+  proof, and a file with certificates. Not peer reviewed. The programs and the data are under the MIT License. The paper
+  and the text are under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+keywords:
+  - fair division
+  - indivisible goods
+  - division among groups
+  - democratic fairness
+  - multigraph
+  - vertex partition

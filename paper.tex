@@ -1,0 +1,598 @@
+% Two groups, two wanted goods: two thirds can always be satisfied. Dylan Ireland, December 2026.
+% One file, the references are at the end. Compile with pdflatex, two runs.
+\documentclass[reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Two groups, two wanted goods: two thirds can always be satisfied}, pdfauthor={Dylan Ireland}}
+
+\setlength{\textwidth}{6.2in}
+\setlength{\oddsidemargin}{0.15in}
+\setlength{\evensidemargin}{0.15in}
+\setlength{\textheight}{8.9in}
+\setlength{\topmargin}{-0.1in}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\numberwithin{equation}{section}
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\third}{\tfrac13}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\cond}[1]{\textup{(#1)}}
+
+\title[Two groups, two wanted goods]{Two groups, two wanted goods: two thirds can always be satisfied}
+\author{Dylan Ireland}
+\date{December 2026}
+\subjclass[2020]{91B32, 05C70, 05C35}
+\keywords{fair division, indivisible goods, division among groups, democratic fairness, vertex partition, multigraph}
+
+\begin{document}
+
+\begin{abstract}
+Two groups of people divide a set of goods. Every good goes to one group, and all its members can use it. Each person
+names two goods and is satisfied if the group gets at least one of them. Segal-Halevi and Suksompong proved that at least
+$3/5$ of the members of each group can always be satisfied, showed with three goods that no number above $2/3$ is
+possible, and conjectured that $2/3$ can always be attained. We prove this conjecture. In the language of graphs it says:
+if $G_1$ and $G_2$ are multigraphs on the same vertex set $V$, then $V$ is the disjoint union of two sets $P$ and $Q$ such
+that $Q$ contains at most a third of the edges of $G_1$ and $P$ contains at most a third of the edges of $G_2$. For
+$G_1=G_2$ this follows from a largest cut. The proof is elementary. It begins with a division for which the sum of the two
+shares of unsatisfied people is smallest. If this division is not good enough, then there are two or three goods that
+matter most, and a lemma on splitting a weighted graph into parts of bounded weight shows how to distribute the others.
+The proof gives an algorithm with polynomial running time.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{An example}
+
+The flats North and South have found five things in the attic: an atlas, a bike, a chess set, a drum and an easel. Every
+thing goes to one of the two flats, and then all tenants of this flat can use it. There are five tenants in each flat,
+and each of them names two of the things.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+North: & atlas and drum, atlas and easel, bike and chess set, bike and easel, chess set and drum.\\[2pt]
+South: & atlas and bike, atlas and chess set, bike and drum, chess set and easel, drum and easel.
+\end{tabular}
+\end{center}
+Give the atlas and the bike to North and the other three things to South. In North only the tenant who named the chess
+set and the drum gets nothing, and in South only the one who named the atlas and the bike. So in both flats four of the
+five tenants get at least one thing that they named.
+
+How well can one always do? Suppose that there are only three things, an atlas, a bike and a chess set, and three
+tenants in each flat. In each flat one tenant names the atlas and the bike, one the atlas and the chess set, and one the
+bike and the chess set. One of the flats gets at most one of the three things. The tenant of this flat who named the
+other two gets nothing. So in this flat at most two thirds of the tenants get something that they named. We show that
+two thirds are always possible, in both flats at the same time.
+
+\subsection{The question and what was known}
+
+A \emph{division} $(P,Q)$ of a finite set $V$ of goods between two groups of agents gives the goods in $P$ to the first
+group and the goods in $Q$ to the second group, where $P$ and $Q$ are disjoint and $P\cup Q=V$. All agents of a group
+profit from every good that the group gets. Segal-Halevi and Suksompong \cite{SHS} asked how many agents of each group can
+be treated fairly. They call a division \emph{$h$-democratic fair}, with respect to some notion of fairness, if in each
+group it is fair for at least the fraction $h$ of the agents. One of their notions is \emph{1-of-best-$c$ fairness}: a
+division is fair in this sense for an agent if, for this agent, what the group gets is worth at least as much as the $c$-th
+best good.
+
+\begin{conjecture}[{\cite[Conjecture 3.16]{SHS}}]\label{conj}
+For two groups, $2/3$-democratic 1-of-best-2 fairness is always attainable.
+\end{conjecture}
+
+They note that this is equivalent to a statement without values: if every agent wants exactly two goods, then there is a
+division with which at least two thirds of the agents of each group get at least one of the two goods that they want. For
+one direction, let these two goods have the value $1$ and all others the value $0$. For the other direction, let every agent
+want two goods with the largest values. In \cite{SHS} a set of goods is never worth less than a part of it, so the division
+is fair for an agent whose group gets one of the two.
+
+The question is also on the public list of open questions of Segal-Halevi \cite{List}, since 2018: what is the largest
+fraction of the agents in each of two groups that can be guaranteed at least one of their two favorite items?
+
+The example with three goods is \cite[Proposition 3.1]{SHS}, so the fraction cannot be larger than $2/3$. From below,
+Segal-Halevi and Suksompong proved $1/2$ with a protocol in which the groups pick goods in turn, by a weighted vote of their
+members \cite[Theorem 3.14]{SHS}. An additional rule for goods that many agents want improves this to $3/5$
+\cite[Theorem 3.17]{SHS}.
+
+If the two groups have the same wishes, then $2/3$ is possible \cite[Theorem 3.19]{SHS}. In the language of graphs this was
+known since 1993: Bollob\'as and Scott \cite[Section 1]{BS1} proved that the vertices of every graph with $m$ edges can be
+divided into $k$ classes with at most $2m/(k(k+1))$ edges inside each class, and for $k=2$ this is $m/3$. They use a largest cut.
+In \cite{SHS} the argument comes from an answer of Edwards \cite{Edwards}. Regard the agents of one group as the edges of a
+multigraph on $V$, and choose a division $(P,Q)$
+with the largest number of edges between $P$ and $Q$. No good $v\in P$ has more edges to $P$ than to $Q$, since otherwise we
+would move $v$ to $Q$. So there are at most half as many edges inside $P$ as between $P$ and $Q$, and hence at most a third of
+all edges lie inside $P$. The same is true for $Q$.
+
+If the groups have different wishes, one division has to serve two graphs. Such questions have been studied for cuts
+\cite{KO,Patel}, \cite[Problem 8]{BS2}: there one divides the common vertex set of several graphs such that about half of the
+edges of each graph lie
+between the two parts. In our problem only one of the two parts matters for each graph, and we want the bound $1/3$ for the edges
+inside this part.
+
+\subsection{The result}
+
+\begin{theorem}\label{thm:main}
+Let $V$ be a finite set, and let $r$ and $b$ be functions that assign a number $\ge0$ to every subset of $V$ with two
+elements. Suppose that the values of $r$ add up to $1$, and that the values of $b$ add up to $1$. Then $V$ is the disjoint
+union of two sets $P$ and $Q$ such that the values of $r$ on the pairs inside $Q$ add up to at most $1/3$ and the values of
+$b$ on the pairs inside $P$ add up to at most $1/3$.
+\end{theorem}
+
+Let $r(\{x,y\})$ be the fraction of the agents of the first group who want the goods $x$ and $y$, and let $b$ be defined
+in the same way for the second group. An agent of the first group gets nothing if and only if both wanted goods lie in $Q$,
+and an agent of the second group gets nothing if and only if both lie in $P$. So Theorem~\ref{thm:main} implies the
+existence of the division in the following corollary. Section~\ref{sec:algorithm} shows how to find it.
+
+\begin{corollary}\label{cor:agents}
+Conjecture~\ref{conj} is true. More precisely, let there be $n_1$ agents in the first group and $n_2$ agents in the second
+group, each of whom wants two goods. Then there is a division with which at most $n_1/3$ agents of the first group and at
+most $n_2/3$ agents of the second group get none of the two goods that they want. The number of steps needed to find one is
+bounded by a polynomial in $n_1$, $n_2$ and the number of goods.
+\end{corollary}
+
+Together with the example this answers the question in \cite{List}: the largest fraction is $2/3$. In the language of
+graphs, for two multigraphs $G_1$ and $G_2$ without loops on the same vertex set $V$ there is a partition $V=P\cup Q$ such
+that $Q$ contains at most a third of the edges of $G_1$ and $P$ contains at most a third of the edges of $G_2$. Loops have
+to be excluded, because an only good that everybody wants can go to only one of the groups.
+
+\subsection{The idea of the proof}
+
+We call the values of $r$ red weight and those of $b$ blue weight. We begin with a division $(X,Y)$ for which the losses of the two
+groups, the red weight inside $Y$ and the blue weight inside $X$, have the smallest possible sum. If it is not as desired, we may assume
+that the blue weight inside $X$ is more than $1/3$. We call $v\in X$ a pivot if the blue weight inside $X$ without $v$ is at most $1/3$.
+There are two or three pivots, and the pairs of pivots alone have blue weight more than $1/3$ (Section~\ref{sec:xy}). To find a
+better division we decide where the pivots go, and distribute the other goods with the help of a criterion
+(Proposition~\ref{prop:criterion}). It rests on a lemma that generalizes the argument with the largest cut: a set of goods that does not
+have too much blue weight can be split into $N$ parts, each of which can be added to a given set without making its blue weight larger
+than $1/3$. An average over the $N$ parts takes care of the red weight. With two pivots one application of the criterion is enough
+(Section~\ref{sec:two}). With three pivots we apply it to three choices. If all three failed, two of them would fail for the same reason,
+and each of the six possibilities for this contradicts a short inequality (Section~\ref{sec:three}). The proof does not use a computer.
+
+\section{Weights and divisions}\label{sec:weights}
+
+A \emph{weight} on a finite set $V$ assigns a number $w(xy)=w(yx)\ge0$ to every pair $xy$ of different elements of $V$. For a set
+$A\subseteq V$ let $w(A)$ be the sum of the weights of the pairs inside $A$, and for disjoint sets $A,B\subseteq V$ let $w(A,B)$ be the
+sum of the weights $w(xy)$ with $x\in A$ and $y\in B$. We write $A+v=A\cup\{v\}$ and $A-v=A\setminus\{v\}$, and for $v\in V$ we put
+$w(v,A)=w(\{v\},A-v)$. Every pair inside $A$ is counted twice in the sum of the numbers $w(v,A)$ over $v\in A$, so
+\begin{equation}\label{eq:basic}
+  \sum_{v\in A}w(v,A)=2w(A).
+\end{equation}
+In three proofs we remove from a set just as many elements as necessary. The next lemma describes what is removed.
+
+\begin{lemma}\label{lem:minimal}
+Let $w$ be a weight on a finite set $A$, and let $m(u)\ge0$ be a number for every $u\in A$. For $T\subseteq A$ let
+\[
+  F(T)=w(T)+E_T\qquad\text{with}\qquad E_T=\sum_{u\in T}\bigl(m(u)+w(u,A\setminus T)\bigr).
+\]
+Let $q>0$, and let $T$ be a set with $F(T)\ge q$ such that $F(T')<q$ for all proper subsets $T'$ of $T$. If $T$ has at least two
+elements, then $w(T)+\frac12E_T<q$.
+\end{lemma}
+
+\begin{proof}
+The number $F(T)$ is the sum of the weights of all pairs that contain an element of $T$ and of the numbers $m(u)$ with $u\in T$. Let $T$
+have $k\ge2$ elements, and let $u\in T$. Every pair inside $T$ contains an element of $T-u$. So $F(T-u)=F(T)-m(u)-w(u,A\setminus T)$, and this is less than
+$q$. The sum over all $u\in T$ is $k\,F(T)-E_T<kq$, that is, $w(T)+\frac{k-1}kE_T<q$. Now use $\frac{k-1}k\ge\frac12$.
+\end{proof}
+
+From now on $r$ and $b$ are the weights of Theorem~\ref{thm:main}, so $r(V)=b(V)=1$. We call a division $(P,Q)$ \emph{good} if
+$b(P)\le\third$ and $r(Q)\le\third$. We have to show that there is a good division. If we exchange $r$ and $b$, then the good divisions
+$(P,Q)$ become the good divisions $(Q,P)$. This corresponds to exchanging the two groups.
+
+\section{A criterion}\label{sec:criterion}
+
+\begin{lemma}\label{lem:two}
+Let $b$ be a weight on a finite set $M$, and let $m(w)\ge0$ be a number for every $w\in M$. For $Z\subseteq M$ put
+$m(Z)=\sum_{w\in Z}m(w)$ and $g(Z)=b(Z)+m(Z)$. Let $L\ge0$ be a number with $m(w)\le L$ for all $w\in M$ and $b(M)+2m(M)\le3L$.
+Then $M$ is the disjoint union of two sets $M_1$ and $M_2$ with $g(M_1)\le L$ and $g(M_2)\le L$.
+\end{lemma}
+
+\begin{proof}
+If $M$ has at most one element, take $M_1=M$ and $M_2=\emptyset$. Now let $M$ have at least two elements. Choose two different
+elements $u_1,u_2$ for which $m(u_1)+m(u_2)+b(u_1u_2)$ is as large as possible. Among the partitions $M=A\cup D$ with
+$u_1\in A$ and $u_2\in D$ choose one for which $b(A,D)$ is as large as possible. If $g(A)\le L$ and $g(D)\le L$, we are done. If not,
+we may assume that $g(A)=L+q$ with $q>0$, because the other case differs only in the names.
+
+Let $A'=A-u_1$. If we move an element $u\in A'$ from $A$ to $D$, then $b(A,D)$ changes by $b(u,A)-b(u,D)$. So the number
+$z(u)=b(u,D)-b(u,A)$ is $\ge0$. For $T\subseteq A'$ let $z(T)=\sum_{u\in T}z(u)$. Then
+\begin{equation}\label{eq:TD}
+  b(T,D)=\sum_{u\in T}\bigl(b(u,A)+z(u)\bigr)=2b(T)+b(T,A\setminus T)+z(T).
+\end{equation}
+
+First we bound $g(D)$. By \eqref{eq:TD} for $T=A'$ we have $b(A,D)=b(u_1,D)+2b(A')+b(u_1,A')+z(A')$. Furthermore,
+$b(A)+2m(A)=2g(A)-b(A)=2L+2q-b(A')-b(u_1,A')$ and $b(D)+2m(D)=g(D)+m(D)$. The sum of these three numbers is
+$b(M)+2m(M)\le3L$. Hence
+\begin{equation}\label{eq:gD}
+  g(D)\le L-2q-b(A')-z(A')-b(u_1,D)-m(D).
+\end{equation}
+
+Next we choose the elements that we move from $A$ to $D$. For $T\subseteq A'$ let
+$F(T)=g(A)-g(A\setminus T)=m(T)+b(T)+b(T,A\setminus T)$. Since $F(A')=L+q-m(u_1)\ge q$, there is a set $T\subseteq A'$ with $F(T)\ge q$, and
+we choose one that is minimal with respect to inclusion. It is not empty, because $F(\emptyset)=0$. Then $g(A\setminus T)=L+q-F(T)\le L$. We
+show that $g(D\cup T)\le L$. Then $M_1=A\setminus T$ and $M_2=D\cup T$ are as desired. By \eqref{eq:TD},
+\begin{equation}\label{eq:increase}
+  g(D\cup T)-g(D)=m(T)+b(T)+b(T,D)=m(T)+b(T,A\setminus T)+3b(T)+z(T).
+\end{equation}
+
+Let $T=\{u\}$. Then the right side of \eqref{eq:increase} is $m(u)+b(uu_1)+b(u,A')+z(u)$. By the choice of $u_1$ and $u_2$ we have
+$m(u)+b(uu_1)\le m(u_2)+b(u_1u_2)\le m(D)+b(u_1,D)$. Since $b(u,A')\le b(A')$ and $z(u)\le z(A')$, the bound \eqref{eq:gD}
+gives $g(D\cup T)\le L-2q<L$.
+
+Let $T$ have at least two elements. By Lemma~\ref{lem:minimal} the number $m(T)+b(T,A\setminus T)+2b(T)$ is less than $2q$. So the right side of
+\eqref{eq:increase} is less than $2q+b(T)+z(T)\le2q+b(A')+z(A')$, and \eqref{eq:gD} gives $g(D\cup T)<L$.
+\end{proof}
+
+\begin{lemma}\label{lem:parts}
+Let $b$, $m$ and $g$ be as in Lemma~\ref{lem:two}, let $N\ge2$ be an integer, and let $L\ge0$ be a number with $m(w)\le L$ for all
+$w\in M$ and $b(M)+2m(M)\le(N+1)L$. Then $M$ is the disjoint union of $N$ sets $M_1,\dots,M_N$, some of which may be empty, with
+$g(M_i)\le L$ for all $i$.
+\end{lemma}
+
+\begin{proof}
+For $N=2$ this is Lemma~\ref{lem:two}. Let $N\ge3$, and suppose that the lemma is true for $N-1$. Let $q=b(M)+2m(M)-NL$, so
+$q\le L$. If $q\le0$, we use $N-1$ sets and add the empty set. Let $q>0$. For $T\subseteq M$ let $F(T)=2m(T)+b(T)+b(T,M\setminus T)$. This is the
+amount by which $b(M)+2m(M)$ decreases if $T$ is removed from $M$. Since $F(M)=NL+q\ge q$, there is a set $T$ with $F(T)\ge q$, and
+we choose one that is minimal with respect to inclusion. It is not empty. Because of $b(M\setminus T)+2m(M\setminus T)\le NL$ the
+set $M\setminus T$ is the disjoint union of $N-1$ sets as desired. It remains to show that $g(T)\le L$. This is clear if $T$ has only
+one element. If $T$ has more elements, then Lemma~\ref{lem:minimal}, with $2m$ instead of $m$, gives $g(T)=b(T)+m(T)<q\le L$.
+\end{proof}
+
+\begin{proposition}\label{prop:criterion}
+Let $V$ be the disjoint union of sets $A$, $U$ and $M$, and let $N\ge2$ be an integer. Suppose that
+\begin{itemize}
+\item[\cond p] $b(U)\le\third$, and $b(U+w)\le\third$ for all $w\in M$,
+\item[\cond a] $(N+1)\,b(U)+2\,b(U,M)+b(M)\le\frac{N+1}3$,
+\item[\cond b] $N\,r(A)+(N-1)\bigl(r(A,M)+r(M)\bigr)\le\frac N3$.
+\end{itemize}
+Then there is a good division $(P,Q)$ with $U\subseteq P$ and $A\subseteq Q$.
+\end{proposition}
+
+\begin{proof}
+Let $L=\frac13-b(U)$, and let $m(w)=b(w,U)$ for $w\in M$. By \cond p we have $L\ge0$ and $m(w)\le L$, and \cond a says that
+$b(M)+2m(M)\le(N+1)L$. So Lemma~\ref{lem:parts} gives sets $M_1,\dots,M_N$ with $b(U\cup M_i)=b(U)+g(M_i)\le\frac13$. Let
+$Q_i=A\cup(M\setminus M_i)$. A pair inside $A$ lies in all $N$ sets $Q_i$. Every other pair inside $A\cup M$ contains an element
+of some $M_j$, so it does not lie in $Q_j$. Therefore
+\[
+  \sum_{i=1}^Nr(Q_i)\le N\,r(A)+(N-1)\bigl(r(A,M)+r(M)\bigr)\le\tfrac N3 ,
+\]
+and $r(Q_i)\le\frac13$ for some $i$. Then $(U\cup M_i,Q_i)$ is a good division.
+\end{proof}
+
+\section{A division with the smallest total loss}\label{sec:xy}
+
+From now on we suppose that there is no good division, and we derive a contradiction. So for every division $(P,Q)$ we have
+$b(P)>\third$ or $r(Q)>\third$. Among all divisions we choose $(X,Y)$ such that $b(X)+r(Y)$ is as small as possible. Then $b(X)>\third$ or
+$r(Y)>\third$. If we exchange $r$ with $b$ and $X$ with $Y$, this sum does not change. So we may assume that $b(X)>\third$. We put
+\[
+  \eps=b(X)-\third>0,\quad R=r(X),\quad\rho=r(Y),\quad C=r(X,Y)=1-R-\rho,\quad c=b(X,Y)=1-b(X)-b(Y).
+\]
+Moving a single good from one side to the other does not make $b(X)+r(Y)$ smaller, and exchanging $X$ and $Y$ does not either.
+This means that
+\begin{align}
+  r(v,Y)&\ge b(v,X)\quad\text{for }v\in X,\label{eq:moveX}\\
+  b(w,X)&\ge r(w,Y)\quad\text{for }w\in Y,\label{eq:moveY}\\
+  b(Y)+R&\ge b(X)+\rho.\label{eq:swap}
+\end{align}
+Let $n$ be the sum of the differences $r(v,Y)-b(v,X)$ over all $v\in X$. Then $n\ge0$ by \eqref{eq:moveX}, and \eqref{eq:basic} gives
+$C=2b(X)+n=\frac23+2\eps+n$. Since $C=1-R-\rho$, we have
+\begin{equation}\label{eq:sum}
+  R+\rho+2\eps+n=\third .
+\end{equation}
+In particular $r(X)=R<\third$. The division $(Y,X)$ is not good, so $b(Y)>\third$ and $c=1-b(X)-b(Y)<\third$. The sum of
+\eqref{eq:moveY} over all $w\in Y$ is $c\ge2\rho$. By \eqref{eq:swap} we have $c\le1-2b(X)+R-\rho$. Together,
+\begin{equation}\label{eq:c}
+  b(Y)>\third,\qquad 2\rho\le c<\third,\qquad c\le\third-2\eps+R-\rho,\qquad 3\rho\le\third-2\eps+R,
+\end{equation}
+where the last inequality follows from the two before it.
+
+\begin{lemma}\label{lem:single}
+Let $T\subseteq X$ be a set with $b(X\setminus T)\le\third$ such that no proper subset of $T$ has this property. Then $T$ has exactly
+one element.
+\end{lemma}
+
+\begin{proof}
+Since $b(X)>\third$, the set $T$ is not empty. Suppose that it has at least two elements. The property says that the pairs inside $X$ that
+contain an element of $T$ have together at least the weight $b(X)-\third=\eps$. So Lemma~\ref{lem:minimal} with $A=X$, $w=b$, $m=0$ and $q=\eps$ gives
+$2b(T)+b(T,X\setminus T)<2\eps$. The left side is the sum of $b(v,X)$ over all $v\in T$. Hence
+\[
+  r(Y\cup T)=\rho+r(T)+\sum_{v\in T}b(v,X)+\sum_{v\in T}\bigl(r(v,Y)-b(v,X)\bigr)<\rho+R+2\eps+n=\third
+\]
+by \eqref{eq:moveX} and \eqref{eq:sum}. But $b(X\setminus T)\le\third$, so $(X\setminus T,Y\cup T)$ is a good division. Contradiction.
+\end{proof}
+
+We call $v\in X$ a \emph{pivot} if $b(X-v)\le\third$. Let $H$ be the set of all pivots.
+
+\begin{lemma}\label{lem:H}
+We have $b(H)>\third$. There are two or three pivots, and every pivot $v$ satisfies
+\begin{equation}\label{eq:pivot}
+  r(v,Y)+\rho>\third .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Suppose that $b(H)\le\third$. Then $T_0=X\setminus H$ satisfies $b(X\setminus T_0)\le\third$. Let $T\subseteq T_0$ be minimal with
+respect to inclusion among the sets with $b(X\setminus T)\le\third$. By Lemma~\ref{lem:single} we have $T=\{v\}$ for some $v$, and
+this $v$ is a pivot. But $T_0$ contains no pivot. Contradiction.
+
+Let $v$ be a pivot. Since $b(X-v)\le\third$ and $(X-v,Y+v)$ is not good, we have $\third<r(Y+v)=\rho+r(v,Y)$.
+
+Since $b(H)>0$, there are at least two pivots. If there were four, then the sum of \eqref{eq:pivot} over them would give
+$4\rho+C>\frac43$. Because of $C=1-R-\rho$ this means $3\rho>\third+R$, which contradicts \eqref{eq:c}.
+\end{proof}
+
+\section{Two pivots}\label{sec:two}
+
+Suppose that there are exactly two pivots $u$ and $v$. Then $b(uv)=b(H)>\third$. Let $W=V\setminus\{u,v\}$, and choose the names such
+that $b(u,W)\le b(v,W)$. We apply Proposition~\ref{prop:criterion} with $A=\{v\}$, $U=\{u\}$, $M=W$ and $N=2$. For $w\in W$ we have
+\[
+  b(uw)\le b(u,W)\le\tfrac12\bigl(b(u,W)+b(v,W)\bigr)\le\tfrac12\bigl(1-b(uv)\bigr)<\third .
+\]
+Since $b(U)=0$, this is condition \cond p. Condition \cond a holds because
+$2b(u,W)+b(W)\le b(u,W)+b(v,W)+b(W)=1-b(uv)<1$. Since $Y\subseteq W$ and by \eqref{eq:moveX}, we have
+$r(u,W)\ge r(u,Y)\ge b(u,X)\ge b(uv)$. Hence $r(v,W)+r(W)\le1-r(u,W)\le1-b(uv)<\frac23$, and this is condition \cond b. So there is a
+good division, a contradiction. Hence there are exactly three pivots.
+
+\section{Three pivots}\label{sec:three}
+
+Now let $H=\{1,2,3\}$ and $S=X\setminus H$. For $v\in H$ let $d_v=b(v,X)$ and $p_v=r(v,Y)$, and let
+\[
+  t=\sum_{s\in S}b(s,X)=2b(S)+b(S,H).
+\]
+\subsection{Some inequalities}
+By \eqref{eq:basic}, \eqref{eq:moveX} and \eqref{eq:pivot} we have, for every $v\in H$,
+\begin{gather}
+  b(X-v)=\third+\eps-d_v,\qquad d_1+d_2+d_3+t=2b(X)=\tfrac23+2\eps,\label{eq:d}\\
+  p_v\ge d_v,\qquad p_v>\third-\rho,\qquad p_1+p_2+p_3=C-r(S,Y)\le1-R-\rho-t .\label{eq:p}
+\end{gather}
+Moreover, for all $i\ne j$ in $H$,
+\begin{gather}
+  t<2\eps,\qquad R+t<2\rho,\label{eq:t}\\
+  d_i+d_j>c+4\eps,\label{eq:dd}\\
+  3(d_i+d_j)>\third+2c+8\eps.\label{eq:ddd}
+\end{gather}
+For the first part of \eqref{eq:t}, note that $t\le2\bigl(b(S)+b(S,H)\bigr)=2\bigl(b(X)-b(H)\bigr)$ and $b(H)>\third$. For the second part, add the
+three inequalities $p_v>\third-\rho$ and use the last part of \eqref{eq:p}. For \eqref{eq:dd}, let $k$ be the third pivot. By \eqref{eq:p}
+and \eqref{eq:swap},
+\[
+  d_k\le p_k<(1-R-\rho-t)-2\bigl(\third-\rho\bigr)=\third+\rho-R-t\le\third+b(Y)-b(X)-t=b(Y)-\eps-t .
+\]
+So $d_i+d_j=\frac23+2\eps-t-d_k>\frac23+3\eps-b(Y)$, and this is $c+4\eps$, since $c=1-b(X)-b(Y)=\frac23-\eps-b(Y)$. Finally, every pair
+inside $H$ contains $i$ or $j$, so $d_i+d_j\ge b(H)>\third$. Together with twice \eqref{eq:dd} this gives \eqref{eq:ddd}.
+
+We call $w\in Y$ \emph{critical} for the pivot $v$ if $b\bigl((X-v)+w\bigr)>\third$.
+
+\subsection{No critical good}
+Suppose first that no $w\in Y$ is critical for any pivot. For $v\in H$ let $x_v=p_v+\rho-\third$. Then $x_v>0$ by \eqref{eq:p}. Moreover,
+$p_v+\rho$ is at most $1$ minus the other two of the numbers $p_1,p_2,p_3$, so it is less than $\third+2\rho$, and by \eqref{eq:c} less than
+$\frac23$. Hence $x_v<\third$. Let $N_v$ be the largest integer $N$ with $(N-1)x_v\le\third$. Then $N_v\ge2$.
+
+We look at Proposition~\ref{prop:criterion} with $A=\{v\}$, $U=X-v$, $M=Y$ and $N=N_v$. Condition \cond p holds, since $v$ is a pivot and
+no good is critical for $v$. Condition \cond b says that $(N_v-1)(\third+x_v)\le\frac{N_v}3$, and this is true. As there is no good division,
+condition \cond a fails. With $q_v=1/(N_v+1)$ this means that
+\[
+  b(X-v)+q_v\bigl(2b(X-v,Y)+b(Y)\bigr)>\third .
+\]
+We add these inequalities for $v=1,2,3$. By \eqref{eq:d} the numbers $b(X-v)$ add up to $3b(X)-(d_1+d_2+d_3)=b(X)+t$, and
+$b(X-v,Y)\le c$. With $\sigma=q_1+q_2+q_3$ we get $b(X)+t+\sigma\bigl(2c+b(Y)\bigr)>1=b(X)+b(Y)+c$, that is,
+\begin{equation}\label{eq:sigma}
+  t>(1-\sigma)\,b(Y)+(1-2\sigma)\,c .
+\end{equation}
+
+Let $x=x_1+x_2+x_3$. By \eqref{eq:p} we have $0<x\le(1-R-\rho-t)+3\rho-1=2\rho-R-t$, and the last part of \eqref{eq:c} gives
+$2\rho-R\le\frac29-\frac43\eps$. Since $\eps>t/2$ by \eqref{eq:t},
+\begin{equation}\label{eq:x}
+  0<x<\tfrac29-\tfrac53t,\qquad\text{so}\qquad x<\tfrac29\quad\text{and}\quad t<\tfrac2{15} .
+\end{equation}
+By the choice of $N_v$ we have $N_vx_v>\third$. So $N_v+1>(1+3x_v)/(3x_v)$ and $q_v<3x_v/(1+3x_v)$. The function $s\mapsto3s/(1+3s)$ is concave
+for $s\ge0$, so the sum of its values at $x_1,x_2,x_3$ is at most three times its value at $x/3$. Hence $\sigma<3x/(1+x)$, and $x<\frac29$ gives
+$\sigma<\frac6{11}$.
+
+If $\sigma\le\frac12$, then \eqref{eq:sigma} gives $t>\frac12b(Y)>\frac16$, against \eqref{eq:x}. If $\sigma>\frac12$, then $3x/(1+x)>\frac12$, so
+$x>\frac15$, and \eqref{eq:x} gives $t<\frac35\bigl(\frac29-\frac15\bigr)=\frac1{75}$. But now $1-\sigma>0>1-2\sigma$, and since
+$c<\third<b(Y)$, \eqref{eq:sigma} gives
+\[
+  t>\third(1-\sigma)+\third(1-2\sigma)=\tfrac23-\sigma>\tfrac23-\tfrac6{11}=\tfrac4{33}>\tfrac1{75} .
+\]
+Both cases are impossible. So some good is critical for some pivot.
+
+\subsection{A critical good}
+Let $w\in Y$ be critical for a pivot. We may assume that this is the pivot $1$; the good $w$ may be critical for $2$ or $3$, too. Since
+$b\bigl((X-1)+w\bigr)=b(X-1)+b(w,X-1)$ and by \eqref{eq:d},
+\begin{equation}\label{eq:w}
+  b(w,X-1)>\third-b(X-1)=d_1-\eps .
+\end{equation}
+\emph{No other good $w'\in Y$ is critical for $2$ or $3$.} If $w'\ne w$ were critical for $i\in\{2,3\}$, then in the same way
+$b(w',X-i)>d_i-\eps$, and \eqref{eq:dd} would give $c\ge b(w,X)+b(w',X)>d_1+d_i-2\eps>c+2\eps$. Contradiction.
+
+Let $Z=Y-w$. This set may be empty. The sum of \eqref{eq:moveY} over all $z\in Z$ is $b(X,Z)\ge2r(Z)+r(w,Z)=\rho+r(Z)$. On the other hand,
+$b(X,Z)=c-b(1w)-b(w,X-1)$. With \eqref{eq:w} we get
+\begin{equation}\label{eq:Z}
+  \rho+r(Z)\le b(X,Z)<c+\eps-d_1-b(1w).
+\end{equation}
+In particular $b(1w)<c+\eps-\rho$. By \eqref{eq:c} and \eqref{eq:t} we have $c-\rho\le\third-2\eps+R-2\rho<\third-2\eps$, so
+\begin{equation}\label{eq:1w}
+  b(1w)<\third .
+\end{equation}
+
+We look at Proposition~\ref{prop:criterion} with $N=2$ and $M=Z$ for the three choices of $U$ and $A$ in Table~\ref{tab:choices}. For $i=1,2,3$ let
+$a_i$ and $b_i$ be the statements that condition \cond a or condition \cond b fails for the choice number $i$. In the table we have used
+that $r(iw)+r(i,Z)=p_i$ for $i=2,3$ and $r(w,Z)+r(Z)=\rho$.
+
+\begin{table}[ht]
+\caption{Three choices for Proposition~\ref{prop:criterion}, with $N=2$ and $M=Z$}\label{tab:choices}
+\begin{tabular}{@{}cccll@{}}
+\toprule
+$i$ & $U$ & $A$ & $a_i$: condition \cond a fails & $b_i$: condition \cond b fails\\
+\midrule
+$1$ & $\{1,w\}$ & $X-1$ & $3b(1w)+2b(\{1,w\},Z)+b(Z)>1$ & $2r(X-1)+r(X-1,Z)+r(Z)>\frac23$\\[2pt]
+$2$ & $X-2$ & $\{2,w\}$ & $3b(X-2)+2b(X-2,Z)+b(Z)>1$ & $p_2+\rho+r(2w)>\frac23$\\[2pt]
+$3$ & $X-3$ & $\{3,w\}$ & $3b(X-3)+2b(X-3,Z)+b(Z)>1$ & $p_3+\rho+r(3w)>\frac23$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{lem:pairs}
+At most one of the statements $a_1,a_2,a_3$ is true, and at most one of $b_1,b_2,b_3$. If $b(\{1,w,y\})>\third$ for some $y\in Z$, then neither
+$a_2$ nor $a_3$ is true.
+\end{lemma}
+
+\begin{table}[ht]
+\caption{Why two statements with the same letter are not both true. Here $\{i,j\}=\{2,3\}$}\label{tab:pairs}
+\begin{tabular}{@{}lll@{}}
+\toprule
+pair & would imply & but\\
+\midrule
+$b_2$ and $b_3$ & $(\{1,w\},V\setminus\{1,w\})$ is good & there is no good division\\
+$a_2$ and $a_3$ & $4\eps<2t$ & $t<2\eps$ by \eqref{eq:t}\\
+$a_1$ and $a_i$ & $3(d_1+d_i)<\third+2c+5\eps$ & $3(d_1+d_i)>\third+2c+8\eps$ by \eqref{eq:ddd}\\
+$b_1$ and $b_i$ & $d_1+d_j<c+\eps$ & $d_1+d_j>c+4\eps$ by \eqref{eq:dd}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+Let $\{i,j\}=\{2,3\}$. We derive the middle column of Table~\ref{tab:pairs}. From \eqref{eq:p} we get
+$p_2+p_3\le1-R-\rho-t-p_1<\frac23-R-t$.
+
+\emph{$b_2$ and $b_3$.} These statements give $r(2w)+r(3w)>\frac43-2\rho-p_2-p_3$. Let $Q=V\setminus\{1,w\}$. The pairs $1y$ with $y\in Y$ and
+the pairs $2w$ and $3w$ do not lie inside $Q$. Hence $r(Q)$ is at most
+\[
+  1-p_1-r(2w)-r(3w)<2\rho-\third+(p_2+p_3)-p_1<2\rho-\third+\bigl(\tfrac23-R-t\bigr)-\bigl(\third-\rho\bigr)\le3\rho-R<\third
+\]
+by \eqref{eq:c}. With \eqref{eq:1w} we see that $(\{1,w\},Q)$ is good.
+
+\emph{$a_2$ and $a_3$.} We add the two inequalities. By \eqref{eq:d} we have $b(X-2)+b(X-3)=2b(X)-d_2-d_3=d_1+t$. By \eqref{eq:Z} each of
+$b(X-2,Z)$ and $b(X-3,Z)$ is less than $c+\eps-d_1$, and $b(Z)\le b(Y)=\frac23-\eps-c$. So
+\[
+  2<3(d_1+t)+4(c+\eps-d_1)+2\bigl(\tfrac23-\eps-c\bigr)=\tfrac43-d_1+3t+2c+2\eps .
+\]
+On the other hand, \eqref{eq:d} and $d_2+d_3\le p_2+p_3<\frac23-R-t$ give $d_1>2\eps+R$. Hence $\frac23+R<3t+2c$. Since
+$2c\le\frac23-4\eps+2R-2\rho$ by \eqref{eq:c}, we get $4\eps<3t+R-2\rho$, and by \eqref{eq:t} the right side is less than $2t$.
+
+\emph{$a_1$ and $a_i$.} We add the two inequalities. The sum of $2b(1,Z)$ and $2b(X-i,Z)$ is at most $4b(X,Z)$, and
+$2b(w,Z)+2b(Z)=2b(Y)$. By \eqref{eq:Z}, $3b(1w)+4b(X,Z)<4(c+\eps-d_1)$. So
+\[
+  2<4(c+\eps-d_1)+2\bigl(\tfrac23-\eps-c\bigr)+3\bigl(\third+\eps-d_i\bigr)=\tfrac73+2c+5\eps-4d_1-3d_i .
+\]
+Since $d_1\ge0$, this gives the third line of the table.
+
+\emph{$b_1$ and $b_i$.} We add the two inequalities. We have $r(X-1)\le R$ and $r(X-1,Z)+r(iw)\le r(X-1,Y)=C-p_1$, and
+$p_i\le C-p_1-p_j$ by \eqref{eq:p}. So
+\[
+  \tfrac43<2R+(C-p_1)+r(Z)+(C-p_1-p_j)+\rho=2-\rho+r(Z)-2p_1-p_j ,
+\]
+because $R+C=1-\rho$. With $p_1>\third-\rho$ we get $p_j<\rho+r(Z)$. Now $d_j\le p_j$ and \eqref{eq:Z} give $d_1+d_j<c+\eps$.
+
+\emph{The last statement.} Suppose that $b(1w)+b(1y)+b(wy)>\third$ with $y\in Z$ and that $a_i$ is true. We add the two inequalities. We have
+$b(1y)+2b(X-i,Z)\le3b(X,Z)$ and $b(wy)+b(Z)\le b(Y)$, and by \eqref{eq:Z}, $b(1w)+3b(X,Z)<3(c+\eps-d_1)$. So
+\[
+  \tfrac43<3(c+\eps-d_1)+\bigl(\tfrac23-\eps-c\bigr)+3\bigl(\third+\eps-d_i\bigr)=\tfrac53+2c+5\eps-3(d_1+d_i),
+\]
+and this contradicts \eqref{eq:ddd}, too.
+\end{proof}
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:main}]
+For the choices $2$ and $3$ condition \cond p holds, because $2$ and $3$ are pivots and no good in $Z$ is critical for them. As there is no good
+division, $a_2$ or $b_2$ is true, and $a_3$ or $b_3$ is true. By Lemma~\ref{lem:pairs} it is impossible that $a_2$ and $a_3$ are both false, because then
+$b_2$ and $b_3$ would both be true. Hence the last part of the lemma shows that $b(\{1,w,y\})\le\third$ for all $y\in Z$. Together with \eqref{eq:1w} this
+is condition \cond p for the first choice. So $a_1$ or $b_1$ is true as well. Now three of the six statements are true, one for each index, and two of them
+have the same letter. This contradicts Lemma~\ref{lem:pairs}. So there is a good division.
+\end{proof}
+
+\section{An algorithm}\label{sec:algorithm}
+
+The proof tells how to find a good division for $n_1\ge1$ and $n_2\ge1$ agents. The values of $r$ are now multiples of $1/n_1$, and those of
+$b$ are multiples of $1/n_2$.
+
+We begin with $X=V$ and $Y=\emptyset$, where $b(X)+r(Y)=1$. As long as it makes $b(X)+r(Y)$ smaller, we move a single good or
+exchange $X$ and $Y$. The sum is a multiple of $1/(n_1n_2)$, so this ends after at most $n_1n_2$ steps. If neither $(X,Y)$ nor $(Y,X)$
+is good, we may assume that $b(X)>\third$. Then \eqref{eq:moveX}, \eqref{eq:moveY} and \eqref{eq:swap} hold, and the proof uses nothing
+else about the choice of $(X,Y)$.
+
+If $b(H)\le\third$, we begin with $T=X\setminus H$ and remove goods from $T$, one at a time, as long as $b(X\setminus T)\le\third$ remains true.
+In the end $T$ is minimal with this property. It has at least two elements, because it contains no pivot, and the proof of
+Lemma~\ref{lem:single} shows that $(X\setminus T,Y\cup T)$ is good. If $b(H)>\third$ and none of the divisions $(X-v,Y+v)$ with a pivot $v$ is
+good, then there are two or three pivots, and Proposition~\ref{prop:criterion} gives a good division for one of at most three choices: for the choice in
+Section~\ref{sec:two}, or for $A=\{v\}$, $U=X-v$, $M=Y$, $N=N_v$ with a pivot $v$, or for a choice in Table~\ref{tab:choices}. In the last case we
+first test the division $(\{1,w\},V\setminus\{1,w\})$. Since $x_v$ is a positive multiple of $1/(3n_1)$, we have $N_v\le n_1+1$.
+
+It remains to find the parts $M_i$ in Proposition~\ref{prop:criterion}. In the proof of Lemma~\ref{lem:two} we need of the partition
+$M=A\cup D$ only that $b(A,D)$ does not grow if a single element other than $u_1$ and $u_2$ is moved. Since $b(A,D)$ is a multiple of
+$1/n_2$ and at most $1$, such a partition is found after at most $n_2$ moves. The minimal sets $T$ are found by removing elements one at a
+time, because $F(T)$ does not grow if $T$ gets smaller, and Lemma~\ref{lem:parts} needs at most $N-2$ of them. So the number of steps is
+bounded by a polynomial in $n_1$, $n_2$ and the number of goods, and Corollary~\ref{cor:agents} is proved. For arbitrary real weights we claim only
+that a good division exists.
+
+\section{Checks by computer}\label{sec:programs}
+
+The proof does not depend on a computer. Two Python programs without common code and a data file accompany this paper as ancillary files.
+The program \file{verify.py} tests the examples of the introduction and all pairs of groups with up to $6$ agents for $4$ goods and with up to
+$5$ agents for $5$ goods. It runs the algorithm of Section~\ref{sec:algorithm} on $40\,000$ instances. In about $6\,000$ of them neither $(X,Y)$ nor
+$(Y,X)$ is good. There all parts of the proof occur, and the program tests the inequalities on the way. The program \file{second\_check.py} verifies the linear statements of
+Sections~\ref{sec:xy} and~\ref{sec:three} for sets $S$ and $Z$ of any size: the file \file{certificates.json} contains multipliers which show that the
+opposite of each statement contradicts the conditions from which we derived it. It also tries all divisions for many instances with $3$
+to $8$ goods.
+
+The data file contains, in addition, a second proof of the part after Lemma~\ref{lem:H}, which was found first. It divides $V\setminus H$ into
+three classes with as much blue weight between the classes as possible. Case trees with $12$, $122$ and $462$ leaves for $2$, $3$ and $4$ pivots show
+that one of the $2^{|H|+3}$ divisions that do not cut a class is good. Each leaf lists linear conditions with multipliers that contradict each other.
+A single leaf can be checked by hand. The simplest ones name three red sets of which no two have a pair in common, and each of them would have weight
+more than~$\third$.
+
+\section{Open questions}\label{sec:open}
+
+\emph{More wanted goods.} Suppose that every agent wants $c\ge3$ goods and is satisfied with one of them. The largest fraction that can be
+guaranteed in both groups is at least $1-2/(2^c+1)$ and at most $1-1/2^c$ \cite[Theorem 3.17 and Proposition 3.3]{SHS}. For $c=3$ this means between
+$7/9$ and $7/8$. The Fano plane gives the better upper bound $6/7$: let the goods be its seven points, and let each group have seven agents, one for
+each line, who want the three points of this line. One of the groups gets at most three points. If these are the points of a line, then an agent of the
+other group gets nothing. If not, they meet at most six of the seven lines, and an agent of the group itself gets nothing. Is $6/7$ the right number
+for $c=3$? A companion paper \cite{Five} shows that $5/6$ is always possible. For $c=2$ the triangle plays the role of the Fano plane, and by Theorem~\ref{thm:main} nothing is worse.
+
+\emph{More groups.} For $k$ groups in which every agent wants $k$ goods and is satisfied with one of them, the fraction is at least $1/3$
+and at most $k/(2k-1)$ \cite[Theorem 5.14 and Proposition 5.1]{SHS}. By Corollary~\ref{cor:agents} the upper bound is the exact value for
+$k=2$. For three groups the fraction lies between $1/3$ and $3/5$. Is it $3/5$?
+
+\subsection*{Acknowledgments}
+The proofs, the programs and the text were made with generative AI tools under the author's direction. The author takes full responsibility for the contents.
+
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{BS1}
+B. Bollob\'as and A. D. Scott, Judicious partitions of graphs, \emph{Period. Math. Hungar.} \textbf{26} (1993), 125-137.
+\href{https://doi.org/10.1007/BF01876314}{doi:10.1007/BF01876314}.
+
+\bibitem{BS2}
+B. Bollob\'as and A. D. Scott, Judicious partitions of bounded-degree graphs, \emph{J. Graph Theory} \textbf{46} (2004), 131-143.
+\href{https://doi.org/10.1002/jgt.10174}{doi:10.1002/jgt.10174}.
+
+\bibitem{Edwards}
+K. Edwards, Answer to the question \emph{A 2/3-good coloring of graph vertices}, Mathematics Stack Exchange, 31 August 2017.
+\url{https://math.stackexchange.com/a/2412319}.
+
+\bibitem{Five}
+D. Ireland, Two groups, three wanted goods: five sixths can always be satisfied, preprint, December 2026.
+
+\bibitem{KO}
+D. K\"uhn and D. Osthus, Maximizing several cuts simultaneously, \emph{Combin. Probab. Comput.} \textbf{16} (2007), 277-283.
+\href{https://arxiv.org/abs/math/0503403}{arXiv:math/0503403}.
+
+\bibitem{Patel}
+V. Patel, Cutting two graphs simultaneously, \emph{J. Graph Theory} \textbf{57} (2008), 19-32.
+\href{https://doi.org/10.1002/jgt.20274}{doi:10.1002/jgt.20274}.
+
+\bibitem{List}
+E. Segal-Halevi, Wishlist, web page with open questions in fair division, last changed in December 2018, read on 24 December 2026.
+\url{https://erelsgl.github.io/pages/en/wishlist/}.
+
+\bibitem{SHS}
+E. Segal-Halevi and W. Suksompong, Democratic fair allocation of indivisible goods, \emph{Artificial Intelligence} \textbf{277} (2019),
+103167. The numbers of theorems in the present paper refer to \href{https://arxiv.org/abs/1709.02564v7}{arXiv:1709.02564v7}.
+
+\end{thebibliography}
+
+\end{document}
