@@ -10,6 +10,8 @@ E. Segal-Halevi and W. Suksompong [1] asked this in 2017. They proved that at le
 showed that no number above 2/3 is possible, and conjectured that 2/3 can always be attained. The question is also on
 Segal-Halevi's public list of open questions [2]. The paper in this repository, [paper.tex](paper.tex), proves the conjecture.
 
+The paper is on Hexagon: [hexagon:2612.07603](https://hexagonmath.org/2612.07603).
+
 ## An example
 
 The flats North and South share five things: an atlas, a bike, a chess set, a drum and an easel. Each flat has five tenants, and
