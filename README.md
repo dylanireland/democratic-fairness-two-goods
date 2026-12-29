@@ -68,8 +68,6 @@ This takes about 15 seconds and shares no code with the first program. It reads 
 things: for every linear statement of the proof a list of numbers which show that its opposite is impossible, and a second proof
 of the last part of the theorem by a case distinction with 596 cases. The program also looks for a counterexample with 3 to 8 things.
 
-Both programs run on GitHub after every change.
-
 ## What is still open
 
 - If everybody wants three things and is satisfied with one of them, the best number is between 5/6 and 6/7. A companion
