@@ -38,7 +38,7 @@ Two groups of people divide a set of goods. Every good goes to one group, and al
 names two goods and is satisfied if the group gets at least one of them. Segal-Halevi and Suksompong proved that at least
 $3/5$ of the members of each group can always be satisfied, showed with three goods that no number above $2/3$ is
 possible, and conjectured that $2/3$ can always be attained. We prove this conjecture. In the language of graphs it says:
-if $G_1$ and $G_2$ are multigraphs on the same vertex set $V$, then $V$ is the disjoint union of two sets $P$ and $Q$ such
+if $G_1$ and $G_2$ are multigraphs without loops on the same vertex set $V$, then $V$ is the disjoint union of two sets $P$ and $Q$ such
 that $Q$ contains at most a third of the edges of $G_1$ and $P$ contains at most a third of the edges of $G_2$. For
 $G_1=G_2$ this follows from a largest cut. The proof is elementary. It begins with a division for which the sum of the two
 shares of unsatisfied people is smallest. If this division is not good enough, then there are two or three goods that
@@ -111,7 +111,8 @@ all edges lie inside $P$. The same is true for $Q$.
 If the groups have different wishes, one division has to serve two graphs. Such questions have been studied for cuts
 \cite{KO,Patel}, \cite[Problem 8]{BS2}: there one divides the common vertex set of several graphs such that about half of the
 edges of each graph lie
-between the two parts. In our problem only one of the two parts matters for each graph, and we want the bound $1/3$ for the edges
+between the two parts. Scott \cite[remark after Problem 3.20]{Scott} asked for partitions of two graphs on the same vertex set for which
+each graph has few edges inside each of the two parts. In our problem only one of the two parts matters for each graph, and we want the bound $1/3$ for the edges
 inside this part.
 
 \subsection{The result}
@@ -550,7 +551,9 @@ guaranteed in both groups is at least $1-2/(2^c+1)$ and at most $1-1/2^c$ \cite[
 $7/9$ and $7/8$. The Fano plane gives the better upper bound $6/7$: let the goods be its seven points, and let each group have seven agents, one for
 each line, who want the three points of this line. One of the groups gets at most three points. If these are the points of a line, then an agent of the
 other group gets nothing. If not, they meet at most six of the seven lines, and an agent of the group itself gets nothing. Is $6/7$ the right number
-for $c=3$? A companion paper \cite{Five} shows that $5/6$ is always possible. For $c=2$ the triangle plays the role of the Fano plane, and by Theorem~\ref{thm:main} nothing is worse.
+for $c=3$? A companion paper \cite{Five} shows that $5/6$ is always possible. Two later preprints of Meng give $6/7$ for $c=3$ if at most $13$ different
+triples of goods are wanted \cite{Meng13}, and the lower bound $1-\frac32\cdot2^{-c}$ for every $c\ge4$ \cite{Meng}. We have not checked their proofs.
+For $c=2$ the triangle plays the role of the Fano plane, and by Theorem~\ref{thm:main} nothing is worse.
 
 \emph{More groups.} For $k$ groups in which every agent wants $k$ goods and is satisfied with one of them, the fraction is at least $1/3$
 and at most $k/(2k-1)$ \cite[Theorem 5.14 and Proposition 5.1]{SHS}. By Corollary~\ref{cor:agents} the upper bound is the exact value for
@@ -559,7 +562,7 @@ $k=2$. For three groups the fraction lies between $1/3$ and $3/5$. Is it $3/5$?
 \subsection*{Acknowledgments}
 The proofs, the programs and the text were made with generative AI tools under the author's direction. The author takes full responsibility for the contents.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \raggedright
 
 \bibitem{BS1}
@@ -581,9 +584,21 @@ D. Ireland, Two groups, three wanted goods: five sixths can always be satisfied,
 D. K\"uhn and D. Osthus, Maximizing several cuts simultaneously, \emph{Combin. Probab. Comput.} \textbf{16} (2007), 277-283.
 \href{https://arxiv.org/abs/math/0503403}{arXiv:math/0503403}.
 
+\bibitem{Meng13}
+Z. Meng, Six sevenths for two groups with at most thirteen distinct triples, preprint, 26 December 2026,
+\href{https://hexagonmath.org/2612.08543}{hexagon:2612.08543}.
+
+\bibitem{Meng}
+Z. Meng, Judicious bipartitions with two weights and democratic fair division, preprint, 27 December 2026, version 2 of 29 December 2026,
+\href{https://hexagonmath.org/2612.08991v2}{hexagon:2612.08991v2}.
+
 \bibitem{Patel}
 V. Patel, Cutting two graphs simultaneously, \emph{J. Graph Theory} \textbf{57} (2008), 19-32.
 \href{https://doi.org/10.1002/jgt.20274}{doi:10.1002/jgt.20274}.
+
+\bibitem{Scott}
+A. Scott, Judicious partitions and related problems, in \emph{Surveys in Combinatorics 2005}, Cambridge University Press, 2005, 95-118.
+\href{https://doi.org/10.1017/CBO9780511734885.006}{doi:10.1017/CBO9780511734885.006}.
 
 \bibitem{List}
 E. Segal-Halevi, Wishlist, web page with open questions in fair division, last changed in December 2018, read on 24 December 2026.

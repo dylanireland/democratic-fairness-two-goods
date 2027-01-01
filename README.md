@@ -39,7 +39,7 @@ nothing. So in this group only two of three are satisfied.
 For any number of things, any numbers of people and any wishes there is a division with which at least two thirds of each group
 are satisfied. The proof also gives a method to find it whose number of steps is bounded by a polynomial.
 
-In the language of graphs: if G1 and G2 are two multigraphs on the same set of vertices, then the vertices can be divided into
+In the language of graphs: if G1 and G2 are two multigraphs without loops on the same set of vertices, then the vertices can be divided into
 two sets P and Q such that Q contains at most a third of the edges of G1 and P contains at most a third of the edges of G2.
 
 ## The idea of the proof
@@ -72,6 +72,8 @@ of the last part of the theorem by a case distinction with 596 cases. The progra
 
 - If everybody wants three things and is satisfied with one of them, the best number is between 5/6 and 6/7. A companion
   paper, "Two groups, three wanted goods", proves the 5/6; before that 7/9 was known.
+  A later preprint of Z. Meng gives 6/7 if at most 13 different triples are wanted
+  ([hexagon:2612.08543](https://hexagonmath.org/2612.08543)). We have not checked the proof.
 - For three groups in which everybody wants three things and is satisfied with one of them, it is between 1/3 and 3/5.
 
 The bounds 1/3, 3/5 and 7/9 are in [1]. The paper explains the 6/7.
